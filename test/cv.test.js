@@ -29,3 +29,15 @@ test('impor menolak data asing dan merapikan tipe', () => {
   assert.throws(() => normalize({ a: 1 }));
   assert.deepEqual(normalize({ name: 'A', experience: 'x', phone: 5 }), { ...emptyCv(), name: 'A' });
 });
+
+test('judul bagian mengikuti bahasa CV', () => {
+  const en = { ...sample, language: 'en' };
+  assert.match(toMarkdown(en), /## Work Experience/);
+  assert.match(JSON.stringify(toPdfDefinition(en)), /WORK EXPERIENCE/);
+  assert.match(toMarkdown(sample), /## Pengalaman Kerja/);
+});
+
+test('data lama tanpa bahasa tetap berbahasa Indonesia', () => {
+  assert.equal(normalize({ name: 'A' }).language, 'id');
+  assert.equal(normalize({ name: 'A', language: 'en' }).language, 'en');
+});

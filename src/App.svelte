@@ -56,6 +56,12 @@
   <header class="flex flex-wrap items-center gap-2 p-3 bg-base-100 border-b border-base-300">
     <h1 class="font-bold mr-auto">Pembuat CV</h1>
     <span class="text-sm" role="status">{message}</span>
+    <label class="flex items-center gap-1 text-sm">Bahasa CV
+      <select class="select select-sm w-40" bind:value={cv.language}>
+        <option value="id">Indonesia</option>
+        <option value="en">English</option>
+      </select>
+    </label>
     <button class="btn btn-sm" onclick={importJson}>Impor JSON</button>
     <button class="btn btn-sm" onclick={() => run(exportJson)}>Cadangkan JSON</button>
     <button class="btn btn-sm" onclick={() => run(exportMarkdown)}>Ekspor .md</button>
@@ -93,8 +99,8 @@
       </details>
     </div>
 
-    <article class="overflow-y-auto bg-white text-black p-8 shadow text-sm">
-      <h2 class="text-2xl font-bold">{preview.name || 'Nama Lengkap'}</h2>
+    <article lang={preview.language} class="overflow-y-auto bg-white text-black p-8 shadow text-sm">
+      <h2 class="text-2xl font-bold">{preview.name || preview.placeholder}</h2>
       <p>{preview.title}</p>
       <p>{preview.contact}</p>
       {#each preview.sections as s}

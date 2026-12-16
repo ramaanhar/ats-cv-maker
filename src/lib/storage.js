@@ -11,6 +11,7 @@ export function normalize(data) {
   const list = (v, make) => (Array.isArray(v) ? v.map((i) => shape(make(), i)) : []);
   return {
     ...shape(emptyCv(), data),
+    language: data.language === 'en' ? 'en' : 'id',
     experience: list(data.experience, newExperience),
     education: list(data.education, newEducation),
   };

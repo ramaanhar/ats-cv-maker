@@ -1,5 +1,11 @@
 // Satu model data untuk pratinjau, PDF, dan Markdown.
+export const LABELS = {
+  id: { name: 'Nama Lengkap', summary: 'Ringkasan', experience: 'Pengalaman Kerja', education: 'Pendidikan', skills: 'Keahlian' },
+  en: { name: 'Full Name', summary: 'Summary', experience: 'Work Experience', education: 'Education', skills: 'Skills' },
+};
+
 export const emptyCv = () => ({
+  language: 'id',
   name: '', title: '', email: '', phone: '', location: '', link: '',
   summary: '', skills: '',
   experience: [],
@@ -23,14 +29,18 @@ function entries(list, headingKeys) {
 }
 
 export function toModel(cv) {
+  const language = Object.hasOwn(LABELS, cv.language) ? cv.language : 'id';
+  const label = LABELS[language];
   const sections = [
-    { title: 'Ringkasan', text: clean(cv.summary) },
-    { title: 'Pengalaman Kerja', entries: entries(cv.experience, ['role', 'company']) },
-    { title: 'Pendidikan', entries: entries(cv.education, ['degree', 'school']) },
-    { title: 'Keahlian', text: clean(cv.skills) },
+    { title: label.summary, text: clean(cv.summary) },
+    { title: label.experience, entries: entries(cv.experience, ['role', 'company']) },
+    { title: label.education, entries: entries(cv.education, ['degree', 'school']) },
+    { title: label.skills, text: clean(cv.skills) },
   ].filter((s) => s.text || s.entries?.length);
 
   return {
+    language,
+    placeholder: label.name,
     name: clean(cv.name),
     title: clean(cv.title),
     contact: [cv.email, cv.phone, cv.location, cv.link].map(clean).filter(Boolean).join(' | '),
@@ -43,7 +53,7 @@ const md = (v) => v.replace(/([\\`*_[\]<>#|])/g, '\\$1');
 
 export function toMarkdown(cv) {
   const m = toModel(cv);
-  const out = [`# ${md(m.name || 'Nama Lengkap')}`];
+  const out = [`# ${md(m.name || m.placeholder)}`];
   if (m.title) out.push(`**${md(m.title)}**`);
   if (m.contact) out.push(md(m.contact));
   for (const s of m.sections) {
@@ -61,7 +71,7 @@ export function toMarkdown(cv) {
 // Definisi dokumen pdfmake: satu kolom, tanpa tabel, gambar, atau ikon.
 export function toPdfDefinition(cv) {
   const m = toModel(cv);
-  const content = [{ text: m.name || 'Nama Lengkap', style: 'name' }];
+  const content = [{ text: m.name || m.placeholder, style: 'name' }];
   if (m.title) content.push({ text: m.title, style: 'title' });
   if (m.contact) content.push({ text: m.contact });
   for (const s of m.sections) {
@@ -76,6 +86,7 @@ export function toPdfDefinition(cv) {
   return {
     pageSize: 'A4',
     pageMargins: [50, 50, 50, 50],
+    language: m.language,
     info: { title: `CV ${m.name}`.trim(), author: m.name },
     content,
     defaultStyle: { fontSize: 10.5, lineHeight: 1.25 },
