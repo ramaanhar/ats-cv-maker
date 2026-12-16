@@ -99,7 +99,7 @@
       </details>
     </div>
 
-    <article lang={preview.language} class="overflow-y-auto bg-white text-black p-8 shadow text-sm">
+    <article lang={preview.language} class="overflow-y-auto bg-white text-black p-8 shadow text-sm font-['Roboto']">
       <h2 class="text-2xl font-bold">{preview.name || preview.placeholder}</h2>
       <p>{preview.title}</p>
       <p>{preview.contact}</p>
