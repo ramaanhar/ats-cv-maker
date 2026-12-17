@@ -104,7 +104,7 @@
       <p>{preview.title}</p>
       <p>{preview.contact}</p>
       {#each preview.sections as s}
-        <h3 class="font-bold uppercase mt-4 mb-1">{s.title}</h3>
+        <h3 class="text-lg font-bold uppercase mt-4 mb-2 border-b border-black">{s.title}</h3>
         {#if s.text}<p class="whitespace-pre-line">{s.text}</p>{/if}
         {#each s.entries ?? [] as e}
           <p class="font-semibold mt-2">{e.heading}</p>

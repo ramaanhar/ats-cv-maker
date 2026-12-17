@@ -19,7 +19,7 @@ test('markdown berisi bagian terisi saja', () => {
   assert.doesNotMatch(out, /Pendidikan/);
 });
 
-test('pdf tanpa tabel atau kolom', () => {
+test('pdf tanpa tabel atau gambar raster', () => {
   const json = JSON.stringify(toPdfDefinition(sample));
   assert.doesNotMatch(json, /"(table|columns|image)"/);
 });
@@ -40,4 +40,11 @@ test('judul bagian mengikuti bahasa CV', () => {
 test('data lama tanpa bahasa tetap berbahasa Indonesia', () => {
   assert.equal(normalize({ name: 'A' }).language, 'id');
   assert.equal(normalize({ name: 'A', language: 'en' }).language, 'en');
+});
+
+test('pdf tanpa ikon dan punya garis per section', () => {
+  const def = JSON.stringify(toPdfDefinition({ ...sample, email: 'a@b.id', link: 'contoh.id' }));
+  assert.doesNotMatch(def, /"svg"/);
+  assert.match(def, /a@b\.id \| contoh\.id/);
+  assert.equal(def.match(/"type":"line"/g).length, 2);
 });

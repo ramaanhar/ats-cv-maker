@@ -68,14 +68,21 @@ export function toMarkdown(cv) {
   return out.join('\n\n') + '\n';
 }
 
-// Definisi dokumen pdfmake: satu kolom, tanpa tabel, gambar, atau ikon.
+// Definisi dokumen pdfmake: satu kolom tanpa tabel, gambar, atau ikon.
 export function toPdfDefinition(cv) {
   const m = toModel(cv);
   const content = [{ text: m.name || m.placeholder, style: 'name' }];
   if (m.title) content.push({ text: m.title, style: 'title' });
   if (m.contact) content.push({ text: m.contact });
   for (const s of m.sections) {
-    content.push({ text: s.title.toUpperCase(), style: 'section' });
+    content.push({
+      unbreakable: true,
+      stack: [
+        { text: s.title.toUpperCase(), style: 'section' },
+        // 495 = lebar A4 (595) dikurangi margin kiri dan kanan.
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 495, y2: 0, lineWidth: 0.75 }], margin: [0, 0, 0, 5] },
+      ],
+    });
     if (s.text) content.push({ text: s.text });
     for (const e of s.entries ?? []) {
       if (e.heading) content.push({ text: e.heading, style: 'heading' });
@@ -93,7 +100,7 @@ export function toPdfDefinition(cv) {
     styles: {
       name: { fontSize: 20, bold: true },
       title: { fontSize: 12 },
-      section: { fontSize: 12, bold: true, margin: [0, 14, 0, 4] },
+      section: { fontSize: 12, bold: true, margin: [0, 14, 0, 2] },
       heading: { bold: true, margin: [0, 6, 0, 0] },
       period: { italics: true },
     },
