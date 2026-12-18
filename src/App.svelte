@@ -8,6 +8,8 @@
 
   let cv = $state(load());
   let message = $state('');
+  // Bawaan: layar lebar menampilkan pratinjau, layar HP menampilkan formulir saja.
+  let showPreview = $state(window.matchMedia('(min-width: 768px)').matches);
   let fileInput;
   const preview = $derived(toModel(cv));
 
@@ -62,6 +64,9 @@
         <option value="en">English</option>
       </select>
     </label>
+    <label class="flex items-center gap-2 text-sm cursor-pointer">Pratinjau PDF
+      <input type="checkbox" class="toggle toggle-sm toggle-primary" bind:checked={showPreview} />
+    </label>
     <button class="btn btn-sm" onclick={importJson}>Impor JSON</button>
     <button class="btn btn-sm" onclick={() => run(exportJson)}>Cadangkan JSON</button>
     <button class="btn btn-sm" onclick={() => run(exportMarkdown)}>Ekspor .md</button>
@@ -69,8 +74,22 @@
     <input type="file" accept=".json" class="hidden" bind:this={fileInput} onchange={onFile} />
   </header>
 
-  <main class="flex-1 min-h-0 grid grid-cols-2 gap-3 p-3">
-    <div class="overflow-y-auto space-y-3">
+  <main class="flex-1 min-h-0 grid grid-cols-1 {showPreview ? 'md:grid-cols-2' : ''} gap-3 p-3">
+    <div class="overflow-y-auto space-y-3 {showPreview ? 'hidden md:block' : ''}">
+      <details class="collapse collapse-arrow bg-info/10 border border-info/30" open>
+        <summary class="collapse-title font-semibold">Petunjuk penggunaan</summary>
+        <div class="collapse-content text-sm">
+          <ol class="list-decimal pl-5 space-y-1">
+            <li>Pilih <b>Bahasa CV</b> di bagian atas. Ini hanya mengubah judul bagian, bukan isi yang Anda ketik.</li>
+            <li>Isi <b>Data Diri</b>, lalu tambahkan <b>Pengalaman Kerja</b> dan <b>Pendidikan</b> dengan tombol <b>+ Tambah</b>. Urutan bisa diubah dengan Naik/Turun.</li>
+            <li>Pada kolom <b>Uraian</b>, tulis satu poin per baris. Bagian yang kosong tidak akan ditampilkan.</li>
+            <li>Nyalakan <b>Pratinjau PDF</b> untuk melihat hasilnya.</li>
+            <li>Unduh lewat <b>Ekspor PDF</b> (untuk dikirim ke perusahaan) atau <b>Ekspor .md</b>.</li>
+            <li>Data tersimpan otomatis di perangkat ini. Gunakan <b>Cadangkan JSON</b> sebagai salinan, dan <b>Impor JSON</b> untuk memuatnya kembali.</li>
+          </ol>
+        </div>
+      </details>
+
       <details class="collapse collapse-arrow bg-base-100 border border-base-300" open>
         <summary class="collapse-title font-semibold">Data Diri</summary>
         <div class="collapse-content space-y-2">
@@ -99,7 +118,7 @@
       </details>
     </div>
 
-    <article lang={preview.language} class="overflow-y-auto bg-white text-black p-8 shadow text-sm font-['Roboto']">
+    <article lang={preview.language} class="{showPreview ? '' : 'hidden'} overflow-y-auto bg-white text-black p-8 shadow text-sm">
       <h2 class="text-2xl font-bold">{preview.name || preview.placeholder}</h2>
       <p>{preview.title}</p>
       <p>{preview.contact}</p>
